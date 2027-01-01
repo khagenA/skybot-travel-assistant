@@ -1,0 +1,70 @@
+name: SkyBot CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    env:
+      APP_ENV: test
+      SKYBOT_MODE: offline
+      PYTHON_DOTENV_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11.14"
+      - uses: astral-sh/setup-uv@v7
+        with:
+          version: "0.10.3"
+          enable-cache: false
+      - run: uv sync --locked --extra llm
+      - run: uv pip check
+      - run: uv run --no-sync ruff check .
+      - run: uv run --no-sync ruff format --check .
+      - run: uv run --no-sync pytest -q
+
+  container:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Build offline image
+        run: docker build --tag skybot-ci .
+      - name: Check health with external networking disabled
+        shell: bash
+        run: |
+          docker run --detach --name skybot-ci --network none \
+            --env GEMINI_API_KEY=unused-ci-sentinel --env OPENAI_API_KEY=unused-ci-sentinel skybot-ci
+          for attempt in {1..25}; do
+            if [ "$(docker inspect --format '{{.State.Health.Status}}' skybot-ci)" = healthy ]; then
+              exit 0
+            fi
+            sleep 2
+          done
+          docker logs skybot-ci
+          exit 1
+      - name: Inspect the image for state, credentials, and development artifacts
+        shell: bash
+        run: |
+          docker exec skybot-ci python -c '
+          import os
+          from pathlib import Path
+          from app.config import read_settings
+          root = Path("/app")
+          assert os.getuid() != 0 and read_settings().provider is None
+          assert {p.name for p in root.iterdir()} == {"app", "streamlit_app.py", ".streamlit"}
+          for path in root.rglob("*"):
+              assert path.name not in {".env", ".git", "secrets.toml", "data", "logs", "tests"}
+              assert path.suffix not in {".db", ".sqlite", ".sqlite3", ".log"}
+          '
+      - name: Remove smoke-test container
+        if: always()
+        run: docker rm --force skybot-ci || true

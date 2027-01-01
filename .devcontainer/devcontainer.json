@@ -1,0 +1,6 @@
+{
+  "name": "SkyBot Python 3.11",
+  "image": "mcr.microsoft.com/devcontainers/python:3.11",
+  "forwardPorts": [8501],
+  "postCreateCommand": "python -m pip install uv==0.10.3 && uv sync --locked --extra llm"
+}

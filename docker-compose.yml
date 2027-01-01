@@ -1,0 +1,11 @@
+services:
+  skybot:
+    build: .
+    ports:
+      - "127.0.0.1:8501:8501"
+    environment:
+      SKYBOT_MODE: offline
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true

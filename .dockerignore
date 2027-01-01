@@ -1,0 +1,8 @@
+**
+!app/
+!app/*.py
+!.streamlit/
+!.streamlit/config.toml
+!pyproject.toml
+!uv.lock
+!streamlit_app.py
