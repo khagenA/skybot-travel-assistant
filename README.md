@@ -102,7 +102,13 @@ SkyBot consolidates sequential Qwasar training projects developed by Khagendra A
 | Super Not Super Travel Agent Part Three | Main implementation baseline, bounded loops and structured debug events |
 | Orchestrating Travel | Design submission informing the updated architecture diagram |
 
-The demo is independent of the school, carriers, and providers. Python dependencies retain their upstream licenses. Source of third-party packages is recorded in `uv.lock`. No blanket relicensing grant is provided for this repository.
+The demo is independent of the school, carriers, and providers.
+
+## License and distribution
+
+The [MIT License](LICENSE) applies to SkyBot's original software and documentation that Khagendra Adhikari has the rights to license. Third-party software, libraries, SDKs, and other materials remain subject to their respective licenses and notices. Dependency sources are recorded in `uv.lock`.
+
+This repository distributes source code and dependency specifications. The Docker configuration and instructions are for local builds. The distribution excludes bundled dependencies and prebuilt container images. Anyone distributing an image or dependency bundle in the future must comply with the applicable upstream licenses and notice requirements.
 
 ## Limitations and extensions
 
